@@ -273,6 +273,38 @@ body.learning [data-ctl]{outline:1px dashed var(--amber);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sect-hd .car,.lchip .ltog .car{transition:none}}
 @keyframes pulse{50%{outline-color:transparent}}
 
+/* crossfader */
+.xfade{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;display:grid;gap:12px}
+.xf-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr minmax(120px,190px);gap:14px;align-items:center}
+.xf-side{display:grid;gap:5px;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:8px 10px;border-top:3px solid var(--oxide-hi)}
+.xf-side.b{border-top-color:var(--teal)}
+.xf-side select{width:100%;min-width:0}
+.xf-lvl{height:6px;background:var(--well);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.xf-lvl i{display:block;height:100%;width:100%;background:var(--oxide-hi);transition:width .06s linear}
+.xf-side.b .xf-lvl i{background:var(--teal)}
+.xf-mid{display:grid;gap:4px;min-width:0}
+.xf-readout{display:flex;justify-content:center;gap:8px;align-items:baseline;font:500 13px/1.2 var(--mono);color:var(--ink)}
+.hfader{position:relative;height:44px;cursor:ew-resize;touch-action:none;outline:none;border-radius:4px}
+.hfader:focus-visible{box-shadow:0 0 0 2px var(--teal)}
+.hfader .slot{position:absolute;top:50%;left:14px;right:14px;height:6px;margin-top:-3px;background:var(--well);border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.hfader .tick{position:absolute;top:6px;bottom:6px;width:1px;background:var(--line)}
+.hfader .tick.zero{background:var(--muted);top:2px;bottom:2px}
+.hfader .end{position:absolute;top:50%;transform:translateY(-50%);font:700 12px/1 var(--display);letter-spacing:.06em;color:var(--muted)}
+.hfader .cap{position:absolute;top:4px;bottom:4px;width:26px;margin-left:-13px;border-radius:3px;background:linear-gradient(90deg,var(--cap-a),var(--cap-b));border:1px solid var(--line);box-shadow:0 2px 4px var(--shadow)}
+.hfader .cap::after{content:"";position:absolute;top:4px;bottom:4px;left:12px;width:2px;background:var(--cap-line)}
+.xf-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.xf-ctrls .pair{display:inline-flex;align-items:center;gap:6px}
+.xf-ctrls .grow{flex:1}
+.xf-go{grid-template-columns:auto}
+.xf-go button{padding:5px 12px}
+.xf-go .solo[aria-pressed="true"]{background:var(--oxide-hi);border-color:var(--oxide-hi);color:var(--on-accent)}
+#xfGoB .solo[aria-pressed="true"]{background:var(--teal);border-color:var(--teal)}
+.xf-tag{font:700 10px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;border:1px dashed var(--line);border-radius:4px;background:none;color:var(--muted);padding:4px 0;cursor:pointer}
+.xf-tag.a{border:1px solid var(--oxide-hi);background:color-mix(in srgb,var(--oxide-hi) 16%,transparent);color:var(--ink)}
+.xf-tag.b{border:1px solid var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--ink)}
+.strip.xf-a{box-shadow:inset 0 3px 0 var(--oxide-hi)}
+.strip.xf-b{box-shadow:inset 0 3px 0 var(--teal)}
+@media (max-width:680px){.xf-row{grid-template-columns:1fr 1fr}.xf-mid{grid-column:1/-1;order:-1}}
 .matrix{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;display:grid;gap:12px}
 .mx-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .mx-head h2{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.05em;text-transform:uppercase;margin:0}
@@ -461,6 +493,37 @@ table.maptable{border-collapse:collapse;width:100%;min-width:560px;font-size:14p
       <span class="lhint">Left to right is top to bottom. Drag a section or use the arrows to move it; tap its name to fold it on every strip. Each strip's section titles fold just that strip.</span>
     </div>
     <div class="console" id="console"><div class="strips" id="strips"></div></div>
+    <section class="xfade" id="xfPanel" aria-labelledby="xfTitle">
+      <div class="mx-head">
+        <h2 id="xfTitle">Crossfader</h2>
+        <span class="tape-meta">Put one tape on each side and sweep between them. Tapes on neither side play as normal. Full middle keeps both sides at full level across the center, so halfway is the whole mix of both.</span>
+      </div>
+      <div class="xf-row">
+        <div class="xf-side a">
+          <label class="lbl" for="xfA">Side A</label>
+          <select class="sel" id="xfA"></select>
+          <div class="xf-lvl" id="xfLvlA"><i></i></div>
+        </div>
+        <div class="xf-mid">
+          <div id="xfFader"></div>
+          <div class="xf-readout"><span id="xfRead">Mix</span><span class="mb" data-mb="m:xf"></span></div>
+        </div>
+        <div class="xf-side b">
+          <label class="lbl" for="xfB">Side B</label>
+          <select class="sel" id="xfB"></select>
+          <div class="xf-lvl" id="xfLvlB"><i></i></div>
+        </div>
+      </div>
+      <div class="xf-ctrls">
+        <div class="ms xf-go" id="xfGoA"></div>
+        <button class="btn small" id="xfCenter">Center</button>
+        <div class="ms xf-go" id="xfGoB"></div>
+        <span class="grow"></span>
+        <span class="pair"><span class="lbl">Curve</span> <div class="seg" id="xfCurve"></div></span>
+        <span class="pair"><label class="lbl" for="xfGlide">Glide</label> <select class="sel" id="xfGlide"></select></span>
+        <button class="btn small" id="xfSwap" title="Swap the tapes on A and B, keeping what you hear">Swap sides</button>
+      </div>
+    </section>
     <section class="matrix" aria-labelledby="mxTitle">
       <div class="mx-head">
         <h2 id="mxTitle">Matrix</h2>
@@ -1384,6 +1447,22 @@ function ctlLabel(id) {
 }
 
 /* ================= audio ================= */
+/* ---- crossfader: one tape (or none) on each side; every other tape passes straight through.
+   pos 0 = all A, 1 = all B. Curves: 'mix' keeps both sides at full level across the middle (the center is a full
+   mix of both), 'smooth' is constant power, 'cut' holds both open until the last few percent at each end. */
+const XF = { a: null, b: null, pos: 0.5, curve: 'mix', glide: 4, anim: null };
+const XF_CURVES = { mix: 'Full middle', smooth: 'Smooth', cut: 'Sharp cut' }, XF_GLIDES = [1, 2, 4, 8, 16];
+function xfSides(x, curve) {
+  x = clamp(x, 0, 1);
+  if (curve === 'smooth') return [Math.cos(x * Math.PI / 2), Math.sin(x * Math.PI / 2)];
+  if (curve === 'cut') return [clamp((1 - x) / 0.06, 0, 1), clamp(x / 0.06, 0, 1)];
+  return [Math.min(1, 2 * (1 - x)), Math.min(1, 2 * x)];
+}
+function xfGain(id) {
+  if (id == null || (id !== XF.a && id !== XF.b)) return 1;
+  const [ga, gb] = xfSides(XF.pos, XF.curve);
+  return id === XF.a ? ga : gb;
+}
 let AC = null, MASTER = null, IMPULSE = null;
 function makeImpulse(sr, secs = 2.6) {
   const len = Math.floor(sr * secs), b = new AudioBuffer({ numberOfChannels: 2, length: len, sampleRate: sr });
@@ -1410,13 +1489,13 @@ function buildChannel(ctx, dest, impulse) {
   n.mid = ctx.createBiquadFilter(); n.mid.type = 'peaking'; n.mid.Q.value = 0.9;
   n.hi = ctx.createBiquadFilter(); n.hi.type = 'highshelf'; n.hi.frequency.value = 7500;
   n.shaper = ctx.createWaveShaper(); n.shaper.oversample = '2x';
-  n.fader = ctx.createGain(); n.pan = ctx.createStereoPanner(); n.mute = ctx.createGain();
+  n.fader = ctx.createGain(); n.pan = ctx.createStereoPanner(); n.xf = ctx.createGain(); n.mute = ctx.createGain();
   n.echoSend = ctx.createGain(); n.delay = ctx.createDelay(2.5);
   n.fbFilter = ctx.createBiquadFilter(); n.fbFilter.type = 'lowpass'; n.fbFilter.frequency.value = 3800;
   n.fb = ctx.createGain();
   n.verbSend = ctx.createGain(); n.conv = ctx.createConvolver(); n.conv.buffer = impulse; n.verbRet = ctx.createGain(); n.verbRet.gain.value = 0.7;
   n.input.connect(n.trim); n.trim.connect(n.lo); n.lo.connect(n.mid); n.mid.connect(n.hi); n.hi.connect(n.shaper);
-  n.shaper.connect(n.fader); n.fader.connect(n.pan); n.pan.connect(n.mute); n.mute.connect(dest);
+  n.shaper.connect(n.fader); n.fader.connect(n.pan); n.pan.connect(n.xf); n.xf.connect(n.mute); n.mute.connect(dest);   // xf: crossfader side gain, after the effects returns
   n.fader.connect(n.echoSend); n.echoSend.connect(n.delay); n.delay.connect(n.fbFilter); n.fbFilter.connect(n.fb); n.fb.connect(n.delay); n.fbFilter.connect(n.pan);
   n.fader.connect(n.verbSend); n.verbSend.connect(n.conv); n.conv.connect(n.verbRet); n.verbRet.connect(n.pan);
   // matrix send: taken ahead of the fader (after EQ and drive) so a loop's gain is set by the matrix, not by how loud the strip is;
@@ -1476,7 +1555,7 @@ function applyParams(n, t, ctx, solo, instant) {
   const set = (param, v) => { if (instant) param.value = v; else param.setTargetAtTime(v, now, 0.012); };
   set(n.trim.gain, db2g(p.trim)); set(n.lo.gain, p.lo); set(n.mid.gain, p.mid); set(n.mid.frequency, p.midF); set(n.hi.gain, p.hi);
   if (n._drive !== p.drive) { n.shaper.curve = driveCurve(p.drive); n._drive = p.drive; }
-  set(n.fader.gain, faderGain(p.vol)); set(n.pan.pan, p.pan);
+  set(n.fader.gain, faderGain(p.vol)); set(n.pan.pan, p.pan); set(n.xf.gain, xfGain(t.id));
   set(n.echoSend.gain, p.echo); set(n.delay.delayTime, p.echoTime); set(n.fb.gain, p.echoFb); set(n.verbSend.gain, p.verb);
   const on = !p.mute && (!solo || p.solo);
   set(n.mute.gain, on ? 1 : 0); set(n.mxSend.gain, on ? 1 : 0);
@@ -1701,6 +1780,7 @@ function removeTape(t) {
   for (const k of Object.keys(CH)) { CTL.delete(`t${t.id}:${k}`); delete S.midiMap[`t${t.id}:${k}`]; }
   for (const o of S.tapes) for (const id of [mxId(t.id, o.id), mxId(o.id, t.id)]) { CTL.delete(id); delete S.midiMap[id]; delete S.mx[id.slice(2)]; }
   S.tapes = S.tapes.filter(x => x !== t);
+  if (XF.a === t.id) XF.a = null; if (XF.b === t.id) XF.b = null;
   if (t.ui) t.ui.card.remove();
   rewireMatrix();
   if (t.p.solo) applyAll();
@@ -1821,7 +1901,7 @@ function buildCard(t) {
   ui.no = h('span', { class: 'tape-no' }, '00');
   ui.grip = gripEl(t, 'deck');
   ui.name = h('input', { class: 'tape-name', value: t.name, 'aria-label': 'Tape name', maxlength: 40 });
-  ui.name.addEventListener('input', () => { t.name = ui.name.value || 'Tape'; if (ui.mixName) ui.mixName.textContent = t.name; ui.grip.setAttribute('aria-label', `Move ${t.name}. Drag, or use the arrow keys`); });
+  ui.name.addEventListener('input', () => { t.name = ui.name.value || 'Tape'; if (ui.mixName) ui.mixName.textContent = t.name; xfRefreshSelects(); ui.grip.setAttribute('aria-label', `Move ${t.name}. Drag, or use the arrow keys`); });
   ui.name.addEventListener('change', () => { refreshMap(); refreshMatrix(); });
   ui.meta = h('span', { class: 'tape-meta' });
   ui.linked = h('span', { class: 'linked', hidden: true, title: 'Another app is playing a copy of this tape, in time with the deck' });
@@ -2460,8 +2540,10 @@ function refreshMixer() {
       fader: () => [h('div', { class: 'faderzone' }, faderEl(`t${t.id}:vol`), t.ui.meter), ctlPot(`t${t.id}:vol`, 'bare'),
         h('div', { class: 'ms' }, toggleEl(`t${t.id}:mute`, 'mute', 'M'), toggleEl(`t${t.id}:solo`, 'solo', 'S'))]
     };
-    box.append(h('div', { class: 'strip', 'data-tid': t.id }, gripEl(t, 'mix'),
-      h('div', { class: 'strip-num' }, 'Tape ' + String(i + 1).padStart(2, '0')), t.ui.mixName,
+    t.ui.xfTag = h('button', { class: 'xf-tag', title: 'Crossfader side: tap to cycle through A, B and off' }, '');
+    t.ui.xfTag.addEventListener('click', () => { if (!S.learn) xfCycle(t); });
+    box.append(t.ui.mixStrip = h('div', { class: 'strip', 'data-tid': t.id }, gripEl(t, 'mix'),
+      h('div', { class: 'strip-num' }, 'Tape ' + String(i + 1).padStart(2, '0')), t.ui.mixName, t.ui.xfTag,
       h('div', { class: 'chsel' }, h('span', {}, 'MIDI ch'), sel),
       ...ML.order.map(key => mixSect(t, key, body[key]()))
     ));
@@ -2478,6 +2560,7 @@ function refreshMixer() {
   ));
   if (!S.tapes.length) box.prepend(h('div', { class: 'strip', style: 'width:220px;justify-content:center;color:var(--muted)' }, 'No tapes yet. Add sounds on the Deck tab and a channel strip appears here for each one.'));
   refreshMatrix();
+  xfRefreshSelects();
   refreshBadges();
   refreshLamps();
   refreshLayoutBar();
@@ -2613,6 +2696,12 @@ S.midiMap['m:play'] = { ch: 16, type: 'cc', num: 20 };
 defCtl('m:mxOn', { label: 'Matrix on', toggle: true, get: () => S.mxOn, set: v => { S.mxOn = v; applyMatrix(); } });
 defCtl('m:mxLvl', { label: 'Matrix level', short: 'Level', min: -60, max: 6, dflt: 0, scale: 'fader', d: 'vol', fmt: CH.vol.fmt, get: () => S.mxLvl, set: v => { S.mxLvl = v; applyMatrix(); } });
 S.midiMap['m:mxOn'] = { ch: 16, type: 'cc', num: 21 };
+defCtl('m:xf', { label: 'Crossfader', short: 'X-fade', min: 0, max: 1, dflt: 0.5, fmt: v => xfFmt(v), get: () => XF.pos, set: v => { xfStopGlide(); xfSetPos(v); } });
+defCtl('m:xfToA', { label: 'Crossfader glide to A', toggle: true, get: () => !!(XF.anim && XF.anim.to === 0), set: v => v ? xfGlide(0) : xfStopGlide() });
+defCtl('m:xfToB', { label: 'Crossfader glide to B', toggle: true, get: () => !!(XF.anim && XF.anim.to === 1), set: v => v ? xfGlide(1) : xfStopGlide() });
+S.midiMap['m:xf'] = { ch: 16, type: 'cc', num: 24 };
+S.midiMap['m:xfToA'] = { ch: 16, type: 'cc', num: 25 };
+S.midiMap['m:xfToB'] = { ch: 16, type: 'cc', num: 26 };
 S.midiMap['m:mxLvl'] = { ch: 16, type: 'cc', num: 22 };
 function ensureMxCtls() {
   for (const a of S.tapes) for (const b of S.tapes) {
@@ -2779,6 +2868,7 @@ function serializeProject(name) {
   }
   const proj = {
     app: 'tape-loop-deck', version: 1, name: name || $('#projName').value, snap: S.snap, master: S.master, midiMap: map,
+    xfade: { a: S.tapes.findIndex(t => t.id === XF.a), b: S.tapes.findIndex(t => t.id === XF.b), pos: XF.pos, curve: XF.curve, glide: XF.glide },
     mxOn: S.mxOn, mxLvl: S.mxLvl, matrix: Object.entries(S.mx).map(([k, db]) => { const [a, b] = k.split('>').map(Number); return [S.tapes.findIndex(t => t.id === a), S.tapes.findIndex(t => t.id === b), db]; }).filter(r => r[0] >= 0 && r[1] >= 0),
     tapes: S.tapes.map(t => ({ name: t.name, mode: t.mode, tapeLen: t.tapeLen, offset: t.offset, speed: t.speed, reverse: t.reverse, note: t.note, midiCh: t.midiCh, p: t.p, trimIn: t.trimIn, trimOut: t.trimOut, fadeIn: t.fadeIn, fadeOut: t.fadeOut, fadeCurve: t.fadeCurve,
       audio: { name: t.srcName || t.name + '.wav', type: t.srcBytes ? t.srcType : 'audio/wav', data: abToB64(t.srcBytes || encodeWAV(t.src)) }, sd: t.sd || undefined })),
@@ -2817,6 +2907,7 @@ async function applyProject(proj, { announce = true } = {}) {
     const [i, j, db] = r; if (made[i] && made[j] && typeof db === 'number' && db > -60) S.mx[mxKey(made[i].id, made[j].id)] = clamp(db, -60, 6);
   }
   syncCtl('m:mxOn'); syncCtl('m:mxLvl');
+  xfLoad(proj.xfade, made);
   for (const [k, m] of Object.entries(proj.midiMap || {})) {
     if (k.startsWith('#')) { const idx = +k.slice(1, k.indexOf(':')), key = k.split(':')[1]; if (made[idx]) S.midiMap[`t${made[idx].id}:${key}`] = m; }
     else S.midiMap[k] = m;
@@ -3223,6 +3314,7 @@ function clearDeck() {
   stop();
   [...S.tapes].forEach(removeTape);
   S.mx = {}; S.mxOn = true; S.mxLvl = 0; syncCtl('m:mxOn'); syncCtl('m:mxLvl');
+  xfLoad(null, []);
 }
 async function loadScene(key, { announce = true } = {}) {
   if (sceneBusy) return false;
@@ -4271,6 +4363,7 @@ function patSyncInputs() {
   fill($('#patQuant'), PAT_QUANT, P.quant, 'Right away');
   fill($('#patFade'), PAT_FADE, P.fade, 'Cut');
   $('#patEnd').value = P.end;
+  xfFillGlide();
 }
 $$('#patUnit button').forEach(b => b.addEventListener('click', () => { P.unit = b.dataset.v; patSyncInputs(); patRenderChain(); patRender(); }));
 $('#patBpm').addEventListener('change', e => { const v = +e.target.value; if (v >= 20 && v <= 300) P.bpm = v; patSyncInputs(); });
@@ -5660,6 +5753,137 @@ function sdShown() {
   requestAnimationFrame(() => { sdDrawWave(); });
 }
 sdBuild(); sdSyncAll();
+
+/* ================= crossfader ================= */
+const XF_PAD = 22;
+function xfFmt(v) { const [a, b] = xfSides(v, XF.curve); return `A ${Math.round(a * 100)}% · B ${Math.round(b * 100)}%`; }
+function applyXf(tc = 0.012) {
+  if (!AC) return;
+  const now = AC.currentTime;
+  for (const t of S.tapes) if (t.ch) t.ch.xf.gain.setTargetAtTime(xfGain(t.id), now, tc);
+}
+function xfSetPos(v) { XF.pos = clamp(v, 0, 1); applyXf(); }
+function xfStopGlide() {
+  if (!XF.anim) return;
+  cancelAnimationFrame(XF.anim.raf); XF.anim = null;
+  syncCtl('m:xfToA'); syncCtl('m:xfToB');
+}
+function xfGlideSec() { return XF.glide * unitDur(); }
+function xfGlide(to) {
+  xfStopGlide();
+  const from = XF.pos, dur = xfGlideSec() * 1000;
+  if (Math.abs(to - from) < 1e-4 || dur <= 0) { xfSetPos(to); syncCtl('m:xf'); syncCtl('m:xfToA'); syncCtl('m:xfToB'); return; }
+  const t0 = performance.now(), a = { to, raf: 0 };
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / dur);
+    xfSetPos(from + (to - from) * k); syncCtl('m:xf');
+    if (k < 1) a.raf = requestAnimationFrame(step);
+    else { XF.anim = null; syncCtl('m:xfToA'); syncCtl('m:xfToB'); }
+  };
+  XF.anim = a; syncCtl('m:xfToA'); syncCtl('m:xfToB');
+  a.raf = requestAnimationFrame(step);
+}
+function xfAssign(side, id) {
+  const other = side === 'a' ? 'b' : 'a';
+  if (id != null && XF[other] === id) XF[other] = null;
+  XF[side] = id;
+  applyXf(0.02); xfRefreshSelects(); linkChanged();
+}
+function xfCycle(t) {
+  if (XF.a === t.id) xfAssign('b', t.id);
+  else if (XF.b === t.id) xfAssign('b', null);
+  else xfAssign('a', t.id);
+}
+function xfRefreshSelects() {
+  for (const side of ['a', 'b']) {
+    const sel = $('#xf' + side.toUpperCase()); if (!sel) continue;
+    sel.innerHTML = '';
+    sel.append(h('option', { value: '' }, '— none —'));
+    S.tapes.forEach((t, i) => sel.append(h('option', { value: t.id }, String(i + 1).padStart(2, '0') + ' · ' + t.name)));
+    sel.value = XF[side] == null ? '' : String(XF[side]);
+  }
+  for (const t of S.tapes) {
+    const side = XF.a === t.id ? 'a' : XF.b === t.id ? 'b' : '';
+    if (t.ui && t.ui.xfTag) { t.ui.xfTag.className = 'xf-tag ' + side; t.ui.xfTag.textContent = side ? 'X-fade ' + side.toUpperCase() : 'X-fade off'; t.ui.xfTag.setAttribute('aria-label', `Crossfader side for ${t.name}: ${side ? side.toUpperCase() : 'off'}`); }
+    if (t.ui && t.ui.mixStrip) { t.ui.mixStrip.classList.toggle('xf-a', side === 'a'); t.ui.mixStrip.classList.toggle('xf-b', side === 'b'); }
+  }
+  xfRefreshUI();
+}
+function xfRefreshUI() {
+  const [a, b] = xfSides(XF.pos, XF.curve);
+  const la = $('#xfLvlA i'), lb = $('#xfLvlB i'), rd = $('#xfRead'); if (!rd) return;
+  la.style.width = (a * 100) + '%'; lb.style.width = (b * 100) + '%';
+  la.parentElement.style.opacity = XF.a == null ? 0.4 : 1; lb.parentElement.style.opacity = XF.b == null ? 0.4 : 1;
+  rd.textContent = xfFmt(XF.pos);
+}
+function xfFillGlide() {
+  const sel = $('#xfGlide'); if (!sel) return;
+  sel.innerHTML = '';
+  for (const v of XF_GLIDES) sel.append(h('option', { value: v }, fmtUnits(v)));
+  sel.value = String(XF.glide);
+}
+function xfRenderCurve() { $$('#xfCurve button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === XF.curve))); }
+function xfLoad(d, made) {
+  xfStopGlide();
+  const pick = i => (Number.isInteger(i) && made[i]) ? made[i].id : null;
+  XF.a = d ? pick(d.a) : null; XF.b = d ? pick(d.b) : null;
+  if (XF.a != null && XF.a === XF.b) XF.b = null;
+  XF.pos = d && typeof d.pos === 'number' && isFinite(d.pos) ? clamp(d.pos, 0, 1) : 0.5;
+  XF.curve = d && XF_CURVES[d.curve] ? d.curve : 'mix';
+  if (d && XF_GLIDES.includes(d.glide)) XF.glide = d.glide;
+  applyXf(); xfRefreshSelects(); xfRenderCurve(); xfFillGlide(); syncCtl('m:xf');
+}
+// horizontal crossfader: drag the cap, tap the track to jump there, double-click to center
+function hfaderEl(id) {
+  const c = CTL.get(id), cap = h('div', { class: 'cap' });
+  const at = n => `calc(${XF_PAD}px + ${n} * (100% - ${2 * XF_PAD}px))`;
+  const f = h('div', { class: 'hfader', tabindex: 0, role: 'slider', 'aria-label': ctlLabel(id), 'aria-orientation': 'horizontal', 'aria-valuemin': 0, 'aria-valuemax': 100, 'data-ctl': id, title: 'Drag, tap the track to jump, double-click to center. Arrow keys nudge (Shift for fine).' },
+    h('div', { class: 'slot' }), h('span', { class: 'end', style: 'left:4px;color:var(--oxide-hi)' }, 'A'), h('span', { class: 'end', style: 'right:4px;color:var(--teal)' }, 'B'));
+  for (const n of [0, 0.25, 0.5, 0.75, 1]) { const tk = h('div', { class: 'tick' + (n === 0.5 ? ' zero' : '') }); tk.style.left = at(n); f.append(tk); }
+  f.append(cap);
+  bindEl(id, f, () => {
+    const n = c.get();
+    cap.style.left = at(n);
+    f.setAttribute('aria-valuenow', String(Math.round(n * 100))); f.setAttribute('aria-valuetext', c.fmt(n));
+  });
+  const span = () => Math.max(1, f.getBoundingClientRect().width - 2 * XF_PAD);
+  f.addEventListener('pointerdown', e => {
+    if (S.learn) return;
+    f.setPointerCapture(e.pointerId); f.focus();
+    const r = f.getBoundingClientRect();
+    const n0 = e.target === cap ? c.get() : clamp((e.clientX - r.left - XF_PAD) / span(), 0, 1);
+    setCtl(id, n0);
+    const x0 = e.clientX;
+    f.onpointermove = ev => setCtl(id, n0 + (ev.clientX - x0) / span() * (ev.shiftKey ? 0.25 : 1));
+    f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; };
+  });
+  f.addEventListener('dblclick', () => setCtl(id, 0.5));
+  f.addEventListener('keydown', e => {
+    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); setCtl(id, e.key === 'Home' ? 0 : 1); return; }
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); setCtl(id, c.get() + d * (e.shiftKey ? 0.005 : 0.02));
+  });
+  return f;
+}
+(function xfBuild() {
+  $('#xfFader').append(hfaderEl('m:xf'));
+  bindEl('m:xf', $('#xfRead'), xfRefreshUI);
+  $('#xfGoA').append(toggleEl('m:xfToA', 'solo', '◀ Glide to A'));
+  $('#xfGoB').append(toggleEl('m:xfToB', 'solo', 'Glide to B ▶'));
+  $('#xfCenter').addEventListener('click', () => { if (!S.learn) xfGlide(0.5); });
+  for (const side of ['a', 'b']) $('#xf' + side.toUpperCase()).addEventListener('change', e => xfAssign(side, e.target.value === '' ? null : +e.target.value));
+  const seg = $('#xfCurve');
+  for (const [k, name] of Object.entries(XF_CURVES)) seg.append(h('button', { 'data-v': k, 'aria-pressed': 'false', onclick: () => { XF.curve = k; applyXf(); xfRenderCurve(); syncCtl('m:xf'); } }, name));
+  xfRenderCurve();
+  xfFillGlide();
+  $('#xfGlide').addEventListener('change', e => { XF.glide = +e.target.value; });
+  $('#xfSwap').addEventListener('click', () => {
+    xfStopGlide(); [XF.a, XF.b] = [XF.b, XF.a]; XF.pos = 1 - XF.pos;   // every curve is symmetric, so this keeps what you hear
+    applyXf();
+    xfRefreshSelects(); syncCtl('m:xf');
+  });
+  xfRefreshSelects();
+})();
 
 (async function boot() {
   refreshMixer(); refreshMap();

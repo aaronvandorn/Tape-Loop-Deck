@@ -8,6 +8,7 @@ A virtual tape loop player that runs entirely in the browser (Web Audio API).
 - **Deck Link:** Axis Stack can pick any tape and play a copy of it in time with the deck, through its XY effects. See [Tapes in Axis Stack](#tapes-in-axis-stack).
 - **Sound design:** generate microhouse-flavoured sounds — chord stabs, house piano and organ, synth-pop polysynths and arpeggios, melodies, basslines, drones, clicks, percussion, hats and textures — at a length in bars or seconds, and add them to the deck. See [Sound design](#sound-design).
 - **Mixer:** a performance console with one strip per tape: gain, 3-band EQ with sweepable mid, an effects bus (tape drive, echo, reverb), tape speed, balance, volume fader, mute and solo.
+- **Crossfader:** a DJ-style crossfader under the console. Put one tape on side A and one on side B and sweep between them. See [Crossfader](#crossfader).
 - **Tape-head lamps:** a row of square lamps, one per tape, stays pinned under the top bar on the Mixer tab. A lamp is white while silence is under the head. Over the three seconds before the clip arrives, deep blue falls into it from the top until it is full, and it pulses as the clip starts; over the clip's last three seconds, white falls in from the top the same way, and it pulses as the clip ends. Timing follows tape speed, and the ramps shorten for clips or gaps under six seconds.
 - **Strip layout:** every strip section (gain, EQ, effects bus, pan, fader) folds on its own from its title; Shift-click folds it on every strip. The Strip layout bar folds a section across the whole console and reorders sections by drag or arrows, with Console order and Faders first presets. The layout is remembered in the browser.
 - **MIDI:** every major control is mappable. Each strip gets its own MIDI channel with a default CC layout, and MIDI learn remaps anything. Needs a browser with Web MIDI (Chrome, Edge, Opera).
@@ -51,6 +52,19 @@ The **Patterns** bar on the Deck tab holds eight patterns, A–H. A pattern is a
 - Switches are scheduled on the audio clock just ahead of the line, so they land on the sample.
 - **MIDI:** patterns A–H are notes 36–43 on channel 16 and Chain on/off is CC 23, all remappable with MIDI learn or the MIDI map.
 - Patterns, grid and chain save with projects and saved scenes. The **Microhouse** scene comes with four patterns and a chain to try.
+
+## Crossfader
+
+The **Crossfader** panel sits under the console on the Mixer tab.
+
+- **Sides:** pick a tape for **Side A** and one for **Side B**, or tap the **X-fade** tag on a strip to cycle it through A, B and off. A strip on a side gets a colored bar along its top. Tapes on neither side play as normal.
+- **Fader:** drag the cap, tap the track to jump there, double-click to center. Arrow keys nudge it (Shift for fine), Home and End throw it fully to A or B. The readout shows each side's level.
+- **Curve:** **Full middle** (default) keeps both sides at full level across the center, so halfway is the whole mix of both and each side fades out over its half of the travel. **Smooth** is a constant-power blend. **Sharp cut** holds both open until the last few percent at each end, for quick cuts.
+- **Glide:** **Glide to A**, **Glide to B** and **Center** move the fader on their own over the **Glide** length, in bars of the pattern grid's tempo (or seconds when the grid is in seconds). Touching the fader stops a glide.
+- **Swap sides** trades the two tapes and mirrors the fader, so what you hear doesn't change.
+- The crossfader sits after the strip's pan and effects returns, so a faded-out tape's echo and reverb fade with it. Matrix sends leave ahead of the fader and aren't affected.
+- **MIDI:** crossfader is CC 24, Glide to A CC 25 and Glide to B CC 26 on channel 16, all remappable.
+- Sides, position, curve and glide length save with projects and saved scenes, and exports render at the current fader position.
 
 ## Tapes in Axis Stack
 
